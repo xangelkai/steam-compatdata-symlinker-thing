@@ -157,7 +157,13 @@ autodetect(){
 	fi
 
 	if [[ ${#steamapps_dirs[@]} -eq 0 ]]; then
-		if ! command -v fd &>/dev/null; then
+		local fd_cmd
+		if command -v fd &>/dev/null; then
+			fd_cmd=fd
+		elif command -v fdfind &>/dev/null; then
+			# Debian/Ubuntu install the binary as fdfind to avoid clashing with fd-find's old name
+			fd_cmd=fdfind
+		else
 			echo "ERROR: fd is not installed. Install it to use auto-detect mode."
 			echo "  Arch: sudo pacman -S fd"
 			echo "  Ubuntu/Debian: sudo apt install fd-find"
@@ -171,7 +177,7 @@ autodetect(){
 			if [[ -d "$dir/compatdata" ]] && [[ -d "$dir/common" ]]; then
 				steamapps_dirs+=("$dir")
 			fi
-		done < <(fd -t d -H '^steamapps$' / 2>/dev/null | while IFS= read -r d; do
+		done < <("$fd_cmd" -t d -H '^steamapps$' / 2>/dev/null | while IFS= read -r d; do
 			realpath "$d" 2>/dev/null
 		done | sort -u)
 
